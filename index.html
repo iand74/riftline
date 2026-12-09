@@ -141,7 +141,9 @@ body:not(.planning) #actions .btn{opacity:.45;pointer-events:none}
 .play{height:60px;font-size:22px;letter-spacing:3px}
 details{background:#0d1324cc;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 summary{cursor:pointer;font:700 15px var(--disp);letter-spacing:1px}
-details ol{margin:10px 0 4px;padding-left:20px;display:flex;flex-direction:column;gap:6px;color:#cdd6e6;font-size:14px}
+details ol,details ul{margin:6px 0 4px;padding-left:20px;display:flex;flex-direction:column;gap:6px;color:#cdd6e6;font-size:14px}
+details[open]{max-height:min(60vh,520px);overflow-y:auto}
+.htp{margin:12px 0 2px;font:700 13px var(--disp);letter-spacing:1px;color:var(--you)}
 .credit{font-size:12px;color:var(--mut)}
 #over{background:#070b14cc;backdrop-filter:blur(6px)}
 .obox{width:min(440px,100%);background:#0d1324;border:1px solid var(--line);border-radius:18px;padding:28px;text-align:center;display:flex;flex-direction:column;gap:14px;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
@@ -164,13 +166,42 @@ details ol{margin:10px 0 4px;padding-left:20px;display:flex;flex-direction:colum
     <button class="btn openGuide" type="button">Cards &amp; upgrades</button>
     <details>
       <summary>How to play</summary>
+      <h4 class="htp">The battle</h4>
       <ol>
         <li><b>Win</b> by destroying the enemy Core, or have more Spires down after 12 pulses.</li>
-        <li>Every pulse, <b>time freezes</b> for a Plan Phase. Pick a card and tap your half of the arena. Up to 2 cards per pulse.</li>
-        <li>Neither side sees the other's plan. Press <b>Lock In</b> and both plans are revealed together.</li>
-        <li><b>Shift bridge</b> (2 Charge): tap a bridge to slide it to the empty slot. Troops heading for it must reroute. If you catch enemy troops, you get <b>+1 Charge</b>.</li>
-        <li>All 8 cards are always in hand. A card you play recharges for a few pulses, and the enemy can see that.</li>
+        <li>Every pulse, <b>time freezes</b> for an 8-second Plan Phase. Pick a card, then tap your half of the arena. Up to 2 cards per pulse. Tap a planned card on the board to take it back.</li>
+        <li>Neither side sees the other's plan. Press <b>Lock In</b> and both plans are revealed together, then the battle runs for 10 seconds.</li>
+        <li><b>Shift bridge</b> (2 Charge): tap a bridge to slide it into the empty slot. Troops heading for it must reroute. Catch enemy troops and you get <b>+1 Charge</b> (a good read).</li>
+        <li>You gain <b>3 Charge</b> per pulse, up to 10. Unspent Charge carries over.</li>
+        <li>All 8 cards are always in hand. A card you play <b>recharges</b> for a few pulses, and the enemy can see that. Their played cards and recharge counts show at the top left.</li>
       </ol>
+      <h4 class="htp">Cards</h4>
+      <ul>
+        <li>Open <b>Cards &amp; upgrades</b> here, or <b>right-click / press and hold</b> a card during a match (the game pauses), to see its stats, what it is <b>strong</b> and <b>weak against</b>, what it <b>works well with</b>, and a tactic tip.</li>
+        <li>While planning, the line under your hand shows the selected card's stats and matchups.</li>
+      </ul>
+      <h4 class="htp">Upgrades</h4>
+      <ul>
+        <li>Each card goes from <b>level 1 to 10</b>. Every level adds 8% health and damage.</li>
+        <li>Earn <b>Shards</b> after every match: 150 for a win, 90 for a draw, 60 for a loss, plus 20 per good read and 30 per Spire you take. Spend them in Cards &amp; upgrades.</li>
+        <li>The enemy's level matches yours on Veteran, is one lower on Recruit and one higher on Warlord. Progress is saved in this browser.</li>
+      </ul>
+      <h4 class="htp">Phone and tablet controls</h4>
+      <ul>
+        <li><b>Tap a card</b> in your hand to pick it, then <b>tap your half</b> of the arena to place it. Tap the card again to unpick it.</li>
+        <li><b>Tap a planned card</b> on the board to take it back.</li>
+        <li>Tap <b>Shift bridge</b>, then <b>tap a bridge</b> to slide it. Tap <b>Cancel shift</b> to undo.</li>
+        <li>Tap <b>Lock In</b> when you are ready.</li>
+        <li><b>Press and hold</b> a card to open its details (the game pauses).</li>
+        <li>Turn the phone sideways for a wider view of the arena.</li>
+        <li>For full screen, add the game to your home screen: Safari <b>Share → Add to Home Screen</b>, or Chrome <b>menu → Add to Home screen</b>.</li>
+      </ul>
+      <h4 class="htp">Mouse and keyboard</h4>
+      <ul>
+        <li><b>Click</b> to pick and place, <b>right-click</b> a card for its details.</li>
+        <li>Keys <b>1–8</b> pick a card · <b>B</b> shift bridge · <b>Space</b> lock in · <b>Esc</b> cancel or close.</li>
+        <li><b>Sound</b> button to mute or unmute.</li>
+      </ul>
     </details>
     <button class="mute" type="button" aria-label="Toggle sound" style="align-self:flex-start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>Sound on</span></button>
     <p class="credit">Prototype · Three.js r159 · Art generated for Riftline</p>

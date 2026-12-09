@@ -17,7 +17,9 @@ A 3D tactical tower-battle game for the browser, built with three.js. It plays l
 
 **Upgrades.** Every card goes from level 1 to 10; each level adds 8% health and damage. You earn Shards after every match: 150 for a win, 90 for a draw, 60 for a loss, plus 20 per good read and 30 per Spire you take. Progress is saved in your browser. The enemy's level matches yours on Veteran, is one lower on Recruit and one higher on Warlord.
 
-**Keyboard:** `1`–`8` pick a card · `B` shift bridge · `Space` lock in · `Esc` cancel.
+**Phone and tablet:** tap a card, then tap your half to place it · tap a planned card to take it back · tap **Shift bridge**, then a bridge · tap **Lock In** · press and hold a card for its details.
+
+**Mouse and keyboard:** click to place, right-click a card for details · `1`–`8` pick a card · `B` shift bridge · `Space` lock in · `Esc` cancel or close.
 
 ## Champions
 
