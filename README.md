@@ -41,7 +41,7 @@ On a phone, open the game in the browser and choose **Add to Home Screen** (Safa
 
 ## Sound
 
-All sound is synthesised in the browser: rain, wind and river ambience, distant thunder, steel clashes, lightning, mortar fire, explosions, cracking ice, grinding bridges and splashes, positioned left and right to match the action. Time freezing muffles everything. Use the **Sound** button to mute. To swap in real recordings, see `assets/sfx/README.md`.
+All sound is synthesised in the browser: distant thunder, steel clashes, lightning, mortar fire, explosions, cracking ice, grinding bridges and splashes, positioned left and right to match the action. Time freezing muffles everything. Use the **Sound** button to mute. To swap in real recordings, see `assets/sfx/README.md`.
 
 ## Run it locally
 

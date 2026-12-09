@@ -3,7 +3,7 @@
 (() => {
 'use strict';
 const S = {};
-let ctx = null, master, bus, ambBus, filt, noiseBuf, brownBuf, muted = false, ambOn = false;
+let ctx = null, master, bus, filt, noiseBuf, brownBuf, muted = false;
 const buffers = {};
 const lastPlay = {};
 const NAMES = ['clang', 'heavy', 'thrust', 'bite', 'zap', 'beam', 'shot', 'shard', 'mortar', 'explosion', 'hit', 'ice', 'spawn', 'grind', 'splash', 'freeze', 'reveal', 'death', 'tower', 'read', 'tick', 'click', 'lock', 'victory', 'defeat', 'thunder'];
@@ -30,7 +30,6 @@ S.init = () => {
   bus = ctx.createGain(); bus.connect(filt);
   const verb = ctx.createConvolver(); verb.buffer = impulse(2.6, 2.8);
   const wet = ctx.createGain(); wet.gain.value = .3; bus.connect(verb); verb.connect(wet); wet.connect(filt);
-  ambBus = ctx.createGain(); ambBus.gain.value = 0; ambBus.connect(filt);
   noiseBuf = makeNoise(3, false); brownBuf = makeNoise(4, true);
   fetch('assets/sfx/sounds.json').then(r => r.ok ? r.json() : []).then(list => {
     for (const n of list) if (NAMES.includes(n)) fetch('assets/sfx/' + n + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).then(a => a && ctx.decodeAudioData(a)).then(b => { if (b) buffers[n] = b; }).catch(() => {});
@@ -112,24 +111,7 @@ S.play = (name, o = {}) => {
 };
 
 // ---- ambience ----
-function loopNoise(o) {
-  const src = ctx.createBufferSource(); src.buffer = o.brown ? brownBuf : noiseBuf; src.loop = true;
-  const f = ctx.createBiquadFilter(); f.type = o.type; f.frequency.value = o.f; f.Q.value = o.q || .7;
-  const g = ctx.createGain(); g.gain.value = o.g; src.connect(f); f.connect(g);
-  if (o.lfo) { const l = ctx.createOscillator(); l.frequency.value = o.lfo; const lg = ctx.createGain(); lg.gain.value = o.g * .6; l.connect(lg); lg.connect(g.gain); l.start(); }
-  g.connect(ambBus); src.start();
-}
-S.ambience = on => {
-  if (!ctx) return;
-  if (on && !ambOn) {
-    ambOn = true;
-    loopNoise({ type: 'highpass', f: 900, g: .07 });           // rain hiss
-    loopNoise({ type: 'bandpass', f: 3200, q: .5, g: .05, lfo: .13 }); // patter
-    loopNoise({ type: 'lowpass', f: 380, g: .18, brown: true, lfo: .07 }); // wind
-    loopNoise({ type: 'bandpass', f: 260, q: .6, g: .06, lfo: .21 });   // river
-  }
-  ambBus.gain.setTargetAtTime(on ? .9 : 0, ctx.currentTime, .8);
-};
+S.ambience = () => {}; // constant background loop removed: it sounded like static
 S.freeze = on => { if (!ctx) return; const t = ctx.currentTime; filt.frequency.cancelScheduledValues(t); filt.frequency.setTargetAtTime(on ? 650 : 18000, t, on ? .15 : .25); };
 S.toggle = () => {
   muted = !muted; try { localStorage.setItem('riftline-muted', muted ? '1' : '0'); } catch (e) {}
