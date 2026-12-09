@@ -82,13 +82,20 @@ const R = {
   grind(t, o) { noise(t, { type: 'lowpass', f: 260, a: .2, d: 1.3, g: .7, brown: true }, o); noise(t, { f: 900, q: 6, a: .3, d: 1.1, g: .06, rate: .6 }, o); tone(t, { type: 'sawtooth', f: 52, f2: 66, a: .2, d: 1.2, g: .05, lp: 300 }, o); for (let i = 0; i < 5; i++) noise(t + r(.1, 1.2), { f: r(1500, 3000), q: 3, d: .05, g: .1 }, o); },
   splash(t, o) { noise(t, { type: 'lowpass', f: 3200, f2: 500, d: .8, g: .55 }, o); noise(t, { f: 1800, q: .6, d: .25, g: .25 }, o); for (let i = 0; i < 8; i++) tone(t + r(.05, .6), { f: r(700, 1700), f2: r(1800, 2600), d: .05, g: .04 }, o); },
   freeze(t, o) { noise(t, { f: 5000, f2: 300, q: 1.5, a: .1, d: .9, g: .25 }, o); [220, 330, 440, 587].forEach((f, i) => tone(t + i * .03, { f, a: .3, d: 1.2, g: .035 }, o)); tone(t, { f: 2600, a: .05, d: 1.4, g: .02 }, o); },
-  reveal(t, o) { tone(t, { f: 70, f2: 32, d: 1.1, g: .8 }, o); noise(t, { type: 'lowpass', f: 900, f2: 120, d: 1.0, g: .5 }, o); noise(t, { f: 300, f2: 4000, q: 1, a: .01, d: .3, g: .15 }, o); [196, 294, 392].forEach(f => tone(t, { type: 'sawtooth', f, a: .01, d: .9, g: .03, lp: 1400 }, o)); },
+  reveal(t, o) {
+    noise(t, { f: 180, f2: 1400, q: .8, a: .22, d: .06, g: .22 }, o);
+    const h = t + .26;
+    tone(h, { f: 62, f2: 30, a: .004, d: 1.2, g: .9 }, o);
+    noise(h, { type: 'lowpass', f: 700, f2: 90, d: 1.1, g: .55 }, o);
+    noise(h, { type: 'lowpass', f: 260, a: .02, d: 1.8, g: .45, brown: true }, o);
+    noise(h, { type: 'highpass', f: 2500, d: .04, g: .18 }, o);
+  },
   death(t, o) { noise(t, { f: 700, q: .9, d: .14, g: .16 }, o); tone(t, { f: 260, f2: 90, d: .18, g: .06 }, o); },
   tower(t, o) { noise(t, { type: 'lowpass', f: 380, d: 2.6, g: .9, brown: true }, o); tone(t, { f: 55, f2: 30, d: 2.2, g: .5 }, o); for (let i = 0; i < 12; i++) noise(t + r(0, 1.6), { f: r(600, 2500), q: .8, d: r(.05, .15), g: r(.08, .25) }, o); },
   read(t, o) { [880, 1320, 1760].forEach((f, i) => tone(t + i * .1, { f, d: .45, g: .08 }, o)); },
   tick(t, o) { tone(t, { type: 'triangle', f: 1300, d: .05, g: .07 }, o); },
   click(t, o) { tone(t, { f: 700, f2: 500, d: .05, g: .07 }, o); },
-  lock(t, o) { metal(t, 900, o, .06, .3); tone(t, { f: 160, f2: 90, d: .12, g: .2 }, o); },
+  lock(t, o) { tone(t, { f: 120, f2: 70, d: .14, g: .35 }, o); noise(t, { type: 'lowpass', f: 500, d: .09, g: .3 }, o); },
   victory(t, o) { [[262, 311, 392], [311, 392, 466], [349, 440, 523], [392, 494, 587]].forEach((ch, i) => ch.forEach(f => tone(t + i * .35, { type: 'sawtooth', f, a: .02, d: i === 3 ? 1.8 : .5, g: .05, lp: 2200 }, o))); },
   defeat(t, o) { [[392, 466], [349, 415], [311, 370], [262, 311]].forEach((ch, i) => ch.forEach(f => tone(t + i * .45, { type: 'sawtooth', f, a: .02, d: i === 3 ? 1.8 : .6, g: .05, lp: 1400 }, o))); },
   thunder(t, o) { noise(t, { type: 'highpass', f: 1500, d: .12, g: .5 }, o); noise(t + .05, { type: 'lowpass', f: 300, a: .1, d: 3.2, g: .9, brown: true }, o); for (let i = 0; i < 4; i++) noise(t + r(.2, 1.8), { type: 'lowpass', f: 500, a: .05, d: .5, g: .35, brown: true }, o); }
