@@ -55,6 +55,8 @@ body.frozen #freeze{opacity:1}
 #phase{font-family:var(--disp);font-weight:700;letter-spacing:3px;font-size:14px}
 #timer{font-family:var(--disp);font-weight:700;font-size:28px;line-height:1}
 #pulse{font-size:12px;color:var(--mut)}
+#log{font-size:12.5px;color:#cfe6ff;background:#070b14b3;border-radius:6px;padding:2px 8px;margin-top:4px;max-width:min(560px,60vw)}#log:empty{display:none}
+.mute{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:#141b31cc;font:600 12px Inter,sans-serif;margin-top:6px}.mute svg{width:16px;height:16px}.mute.off{color:var(--mut)}.mute.off .wave{display:none}
 #score{font-family:var(--disp);font-weight:700;font-size:18px;text-align:right}
 #score small{display:block;font:500 11px Inter;color:var(--mut)}
 @media(max-width:640px){.strip{display:none}#timer{font-size:22px}#score{font-size:15px}}
@@ -64,20 +66,20 @@ body.frozen #freeze{opacity:1}
     <div class="nm"><span class="dot" style="background:var(--foe)"></span><span id="foeName">Vexa (AI)</span><span id="foeCharge" style="font:500 12px Inter;color:var(--mut)"></span></div>
     <div class="strip" id="foeDeck" aria-label="Enemy cards seen so far"></div>
   </div>
-  <div id="mid"><div id="phase">—</div><div id="timer">0:00</div><div id="pulse">Pulse 0 / 12</div></div>
-  <div id="score">0 – 0<small>Spires destroyed</small></div>
+  <div id="mid"><div id="phase">—</div><div id="timer">0:00</div><div id="pulse">Pulse 0 / 12</div><div id="log"></div></div>
+  <div style="display:flex;flex-direction:column;align-items:flex-end"><div id="score">0 – 0<small>Spires destroyed</small></div><button class="mute" type="button" aria-label="Toggle sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>Sound on</span></button></div>
 </header>
 
 <style>
 #banner{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%);text-align:center;z-index:6;pointer-events:none;opacity:0}
 #banner h2{margin:0;font-size:clamp(30px,6vw,56px);letter-spacing:6px;text-shadow:0 4px 0 #0008,0 0 30px rgba(79,209,197,.6)}
-#banner p{margin:4px 0 0;font-size:15px;color:#cfe6ff;text-shadow:0 2px 6px #000}
-#banner.go{animation:ban 1.9s ease-out forwards}
-@keyframes ban{0%{opacity:0;transform:translate(-50%,-50%) scale(1.5);letter-spacing:20px}12%{opacity:1;transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%)}}
+#banner p{margin:8px auto 0;font-size:17px;font-weight:600;color:#e6f4ff;text-shadow:0 2px 6px #000;background:#070b14b3;border-radius:8px;padding:6px 12px;display:inline-block;max-width:90vw}#banner p:empty{display:none}
+#banner.go{animation:ban 3.6s ease-out forwards}
+@keyframes ban{0%{opacity:0;transform:translate(-50%,-50%) scale(1.5);letter-spacing:20px}8%{opacity:1;transform:translate(-50%,-50%) scale(1)}82%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-58%)}}
 #toasts{position:fixed;left:50%;top:92px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;z-index:6;pointer-events:none}
-.toast{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:600;font-size:13px;animation:toast 2.6s ease forwards}
+.toast{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:600;font-size:14px;animation:toast 4.6s ease forwards}
 .toast.good{border-color:var(--you);color:#bfefff}.toast.bad{border-color:var(--foe);color:#ffd2b0}
-@keyframes toast{0%{opacity:0;transform:translateY(-8px)}10%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+@keyframes toast{0%{opacity:0;transform:translateY(-8px)}6%{opacity:1;transform:none}88%{opacity:1}100%{opacity:0}}
 #hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--handH,180px) + 10px);z-index:5;background:var(--panel);border:1px solid var(--line);padding:6px 12px;border-radius:8px;font-size:13px;color:#cfe6ff;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 </style>
 <div id="banner"><h2 id="banTitle"></h2><p id="banSub"></p></div>
@@ -126,7 +128,9 @@ body:not(.planning) #actions .btn{opacity:.45;pointer-events:none}
 <style>
 .screen{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:24px;overflow:auto}
 .screen[hidden]{display:none}
-#title{background:linear-gradient(90deg,#070b14f5 0%,#070b14d9 45%,#070b1455 100%),url(assets/splash/gorran.jpg) right center/cover no-repeat}
+#title{background:linear-gradient(90deg,#070b14d0 0%,#070b1488 38%,#070b1410 70%,#070b1400 100%),url(assets/splash/gorran.jpg) right center/cover no-repeat}
+#title .tbox{text-shadow:0 2px 12px #000c}
+@media(max-width:700px){#title{background:linear-gradient(#070b1400 0%,#070b1430 35%,#070b14d8 70%),url(assets/splash/gorran.jpg) center top/cover no-repeat;align-items:end}}
 .tbox{width:min(560px,100%);display:flex;flex-direction:column;gap:18px;justify-self:start}
 .tbox h1{margin:0;font-size:clamp(52px,10vw,96px);line-height:.95;letter-spacing:4px;text-shadow:0 0 40px #4fd1c555}
 .tag{margin:0;font-size:18px;color:#cfe6ff}
@@ -166,6 +170,7 @@ details ol{margin:10px 0 4px;padding-left:20px;display:flex;flex-direction:colum
         <li>All 8 cards are always in hand. A card you play recharges for a few pulses, and the enemy can see that.</li>
       </ol>
     </details>
+    <button class="mute" type="button" aria-label="Toggle sound" style="align-self:flex-start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>Sound on</span></button>
     <p class="credit">Prototype · Three.js r159 · Art generated for Riftline</p>
   </div>
 </section>
@@ -180,6 +185,7 @@ details ol{margin:10px 0 4px;padding-left:20px;display:flex;flex-direction:colum
 </section>
 
 <script src="js/three.min.js"></script>
+<script src="js/audio.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

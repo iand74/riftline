@@ -39,6 +39,10 @@ A 3D tactical tower-battle game for the browser, built with three.js. It plays l
 
 On a phone, open the game in the browser and choose **Add to Home Screen** (Safari: Share button; Chrome: menu). On desktop Chrome or Edge, use the install icon in the address bar. The game gets Gorran's helmet as its icon and opens full screen.
 
+## Sound
+
+All sound is synthesised in the browser: rain, wind and river ambience, distant thunder, steel clashes, lightning, mortar fire, explosions, cracking ice, grinding bridges and splashes, positioned left and right to match the action. Time freezing muffles everything. Use the **Sound** button to mute. To swap in real recordings, see `assets/sfx/README.md`.
+
 ## Run it locally
 
 Open `index.html` in a browser, or serve the folder with any static server, for example `python -m http.server`, and visit `http://localhost:8000`.
@@ -51,6 +55,8 @@ Add `?speed=2` to the URL to play at double speed.
 index.html          page, HUD and styles
 js/three.min.js     three.js r159 (MIT licence, bundled so the game has no outside dependencies)
 js/game.js          the whole game: arena, units, AI, effects, UI
+js/audio.js         synthesised spatial sound, ambience and reverb
+assets/sfx/         optional real sound files (see assets/sfx/README.md)
 assets/cards/       champion card art
 assets/splash/      title screen art
 assets/icons/       home-screen and browser icons (Gorran's helmet)
