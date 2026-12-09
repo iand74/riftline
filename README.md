@@ -35,6 +35,10 @@ A 3D tactical tower-battle game for the browser, built with three.js. It plays l
 3. In the repository, go to **Settings → Pages**. Under *Build and deployment*, choose **Deploy from a branch**, pick `main` and `/ (root)`, and save.
 4. After a minute or two, the game is live at `https://<your-username>.github.io/<repo-name>/`.
 
+## Install it like an app
+
+On a phone, open the game in the browser and choose **Add to Home Screen** (Safari: Share button; Chrome: menu). On desktop Chrome or Edge, use the install icon in the address bar. The game gets Gorran's helmet as its icon and opens full screen.
+
 ## Run it locally
 
 Open `index.html` in a browser, or serve the folder with any static server, for example `python -m http.server`, and visit `http://localhost:8000`.
@@ -49,6 +53,8 @@ js/three.min.js     three.js r159 (MIT licence, bundled so the game has no outsi
 js/game.js          the whole game: arena, units, AI, effects, UI
 assets/cards/       champion card art
 assets/splash/      title screen art
+assets/icons/       home-screen and browser icons (Gorran's helmet)
+manifest.webmanifest  lets phones and desktops install the game as an app
 ```
 
 ## Credits
