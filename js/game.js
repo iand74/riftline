@@ -37,6 +37,24 @@ const CARDS = {
   frostline: { name: 'Nyx', title: 'Frostline', img: 'nyx', cost: 3, cd: 3, kind: 'spell', dmg: 170, freeze: 2.6, width: 2.6,
     desc: 'Spell. Ice erupts along the whole lane: freezes and damages enemies.' }
 };
+const REL = {
+  bulwark: { strong: ['warden', 'mortar'], weak: ['swarm', 'lancers', 'frostline'], pairs: ['shardmage', 'sparkwing'], tip: 'Soaks tower fire and smashes buildings, but never swings at troops. Send damage behind him.' },
+  lancers: { strong: ['bulwark', 'mortar'], weak: ['shardmage', 'frostline', 'sparkwing'], pairs: ['bulwark', 'warden'], tip: 'Cheap and fast. Brace against charging tanks, but splash damage wipes the squad.' },
+  sparkwing: { strong: ['lancers', 'swarm', 'mortar', 'bulwark'], weak: ['shardmage', 'warden'], pairs: ['bulwark', 'swarm'], tip: 'Ignores bridges, so bridge shifts never catch it. Ground melee troops cannot hit it.' },
+  warden: { strong: ['swarm', 'sparkwing', 'lancers'], weak: ['bulwark', 'mortar'], pairs: ['frostline', 'lancers'], tip: 'Place it where you expect the enemy to cross. Its slow aura makes bridge shifts even stronger.' },
+  mortar: { strong: ['warden', 'shardmage'], weak: ['sparkwing', 'swarm', 'lancers'], pairs: ['bulwark', 'warden'], tip: 'Out-ranges buildings and casters. Cannot hit anything within 2.5 tiles, so protect it.' },
+  shardmage: { strong: ['swarm', 'lancers', 'sparkwing'], weak: ['mortar', 'frostline', 'bulwark'], pairs: ['bulwark', 'warden'], tip: 'Splash damage that also hits air. Fragile: keep a tank in front of her.' },
+  swarm: { strong: ['bulwark', 'mortar'], weak: ['shardmage', 'frostline', 'warden', 'sparkwing'], pairs: ['sparkwing', 'bulwark'], tip: 'Six bodies spread across both bridges, so one bridge shift rarely stops all of them.' },
+  frostline: { strong: ['swarm', 'lancers', 'shardmage'], weak: ['sparkwing'], pairs: ['warden', 'mortar'], tip: 'Hits a whole lane at once, including troops still on your side. Best when the enemy bunches up on one bridge.' }
+};
+const MAXLV = 10, LV_STEP = .08;
+const lvMult = lv => 1 + (lv - 1) * LV_STEP;
+const upCost = lv => 60 + lv * 60;
+let PROG = { shards: 200, lv: {} };
+try { const sv = JSON.parse(localStorage.getItem('riftline-progress') || 'null'); if (sv && sv.lv) PROG = sv; } catch (e) {}
+const lvOf = id => PROG.lv[id] || 1;
+function saveProg() { try { localStorage.setItem('riftline-progress', JSON.stringify(PROG)); } catch (e) {} }
+function aiLevel() { const avg = Math.round(DECK.reduce((a, id) => a + lvOf(id), 0) / DECK.length); return clamp(avg + ({ easy: -1, normal: 0, hard: 1 }[G.diff] || 0), 1, MAXLV); }
 const DECK = ['bulwark', 'lancers', 'sparkwing', 'warden', 'mortar', 'shardmage', 'swarm', 'frostline'];
 const SPEED = Number(new URLSearchParams(location.search).get('speed')) || 1;
 
@@ -530,14 +548,14 @@ function makeEnt(o) {
   ents.push(e); return e;
 }
 function spawnCard(id, side, x, z) {
-  const d = CARDS[id];
-  if (d.kind === 'spell') { castFrost(side, x); return; }
+  const d = CARDS[id]; const mult = lvMult(side === 1 ? lvOf(id) : aiLevel());
+  if (d.kind === 'spell') { castFrost(side, x, mult); return; }
   const n = d.count || 1;
   for (let i = 0; i < n; i++) {
     const a = i / n * Math.PI * 2 + rand(-.2, .2), r = n > 1 ? .5 + n * .07 : 0;
     const ux = clamp(x + Math.cos(a) * r, .4, W - .4); let uz = z + Math.sin(a) * r;
     uz = side === 1 ? clamp(uz, .4, RZ0 - .3) : clamp(uz, RZ1 + .3, L - .4);
-    makeEnt({ type: d.kind === 'building' ? 'building' : 'unit', card: id, d, side, x: ux, z: uz, y: d.air ? 2.6 : 0, hp: d.hp, maxHp: d.hp, air: !!d.air, radius: d.radius, barY: d.barY * 1.4, model: (() => { const m = buildModel(id, side); m.scale.multiplyScalar(1.4); return m; })() });
+    makeEnt({ type: d.kind === 'building' ? 'building' : 'unit', card: id, d, side, x: ux, z: uz, y: d.air ? 2.6 : 0, hp: d.hp * mult, maxHp: d.hp * mult, mult, air: !!d.air, radius: d.radius, barY: d.barY * 1.4, model: (() => { const m = buildModel(id, side); m.scale.multiplyScalar(1.4); return m; })() });
   }
   sfx('spawn', x, z, .8); ring(x, z, COL[side], 2.6, .7); ring(x, z, 0xffffff, 1.4, .4); burst(x, .4, z, COL[side], 26, 4.5, .9, 6); flashSprite(x, 1, z, COL[side], 4, .5);
 }
@@ -617,7 +635,7 @@ function kill(t, srcSide) {
 function attack(e, t) {
   const d = e.d; e.atkCd = d.atk; e.lunge = 1;
   if (e.type === 'unit' && !e.air && d.range <= 1.6) {
-    damage(t, d.dmg, e.side); burst(lerp(e.x, t.x, .7), 1, lerp(e.z, t.z, .7), 0xffe2b0, 5, 2.5, .3, 4, .8);
+    damage(t, d.dmg * (e.mult || 1), e.side); burst(lerp(e.x, t.x, .7), 1, lerp(e.z, t.z, .7), 0xffe2b0, 5, 2.5, .3, 4, .8);
     sfx(e.card === 'bulwark' ? 'heavy' : e.card === 'swarm' ? 'bite' : e.card === 'lancers' ? 'thrust' : 'clang', t.x, t.z, .8);
     if (e.card === 'bulwark') { ring(t.x, t.z, 0xffffff, 1.6, .35); shake(.05); }
     return;
@@ -629,18 +647,18 @@ function attack(e, t) {
     let prev = from, cur = t; const hitSet = new Set();
     for (let i = 0; i <= (d.chain || 0) && cur; i++) {
       const to = new THREE.Vector3(cur.x, (cur.y || 0) + (cur.type === 'tower' ? 2.5 : .8), cur.z);
-      bolt(prev, to, 0x9fe4ff, .45, .2); damage(cur, d.dmg * (i ? .55 : 1), e.side); hitSet.add(cur); prev = to;
+      bolt(prev, to, 0x9fe4ff, .45, .2); damage(cur, d.dmg * (e.mult || 1) * (i ? .55 : 1), e.side); hitSet.add(cur); prev = to;
       let nx = null, nd = 2.8; for (const o of ents) if (o.alive && o.side !== e.side && !hitSet.has(o)) { const dd = dist(o, cur); if (dd < nd) { nd = dd; nx = o; } } cur = nx;
     }
     return;
   }
-  if (e.card === 'warden') { sfx('beam', e.x, e.z, .6); bolt(from, new THREE.Vector3(t.x, ty, t.z), 0x9ffceb, .15, .22); damage(t, d.dmg, e.side); return; }
+  if (e.card === 'warden') { sfx('beam', e.x, e.z, .6); bolt(from, new THREE.Vector3(t.x, ty, t.z), 0x9ffceb, .15, .22); damage(t, d.dmg * (e.mult || 1), e.side); return; }
   const kind = e.card === 'mortar' ? 'shell' : e.card === 'shardmage' ? 'shard' : 'orb';
   const color = kind === 'shell' ? 0xffb347 : kind === 'shard' ? 0xc084fc : (e.side === 1 ? 0x9fe8ff : 0xffb27a);
   const m = new THREE.Mesh(kind === 'shard' ? new THREE.OctahedronGeometry(.16) : new THREE.SphereGeometry(kind === 'shell' ? .18 : .2, 8, 6), glow(color));
   const gl = makeGlow(color, 1.4, .9); m.add(gl); m.position.copy(from); scene.add(m);
   const len = Math.hypot(t.x - e.x, t.z - e.z);
-  projs.push({ m, kind, color, sx: from.x, sy: from.y, sz: from.z, tx: t.x, ty, tz: t.z, t, k: 0, dur: kind === 'shell' ? 1.1 : Math.max(.15, len / 15), dmg: d.dmg, splash: d.splash || 0, side: e.side });
+  projs.push({ m, kind, color, sx: from.x, sy: from.y, sz: from.z, tx: t.x, ty, tz: t.z, t, k: 0, dur: kind === 'shell' ? 1.1 : Math.max(.15, len / 15), dmg: d.dmg * (e.mult || 1), splash: d.splash || 0, side: e.side });
   sfx(kind === 'shell' ? 'mortar' : kind === 'shard' ? 'shard' : 'shot', e.x, e.z, kind === 'orb' ? .5 : .8);
   if (e.card === 'mortar') { burst(from.x, from.y + .5, from.z, 0xd0d4dc, 6, 1.5, .8, -1, 1.4); e.model.userData.A.recoil = 1; }
 }
@@ -660,13 +678,13 @@ function updateProjs(dt) {
     }
   }
 }
-function castFrost(side, x) {
+function castFrost(side, x, mult = 1) {
   sfx('ice', x, MID);
   iceLine(x, side); shake(.35); flash();
   for (const t of ents) {
     if (!t.alive || t.side === side || Math.abs(t.x - x) > CARDS.frostline.width + t.radius) continue;
-    if (t.type === 'tower') { damage(t, CARDS.frostline.dmg * .35, side); continue; }
-    t.frozen = CARDS.frostline.freeze; damage(t, CARDS.frostline.dmg, side);
+    if (t.type === 'tower') { damage(t, CARDS.frostline.dmg * mult * .35, side); continue; }
+    t.frozen = CARDS.frostline.freeze; damage(t, CARDS.frostline.dmg * mult, side);
   }
 }
 
@@ -925,6 +943,8 @@ function endGame(winner, why) {
     $('#overTitle').style.color = winner === 1 ? '#4CC9F0' : winner === -1 ? '#FF8A3D' : '#e8eef8';
     $('#overSub').textContent = why + '.';
     $('#stSpires').textContent = G.sides[1].spires; $('#stReads').textContent = G.reads; $('#stCards').textContent = G.played;
+    const earn = (winner === 1 ? 150 : winner === 0 ? 90 : 60) + G.reads * 20 + G.sides[1].spires * 30;
+    PROG.shards += earn; saveProg(); $('#reward').textContent = `+${earn} Shards earned · ${PROG.shards} total. Spend them on card upgrades.`;
     $('#over').hidden = false;
   }, 1600);
   updateUI();
@@ -1039,16 +1059,24 @@ addEventListener('keydown', ev => {
 
 // ---------- UI ----------
 function buildHand() {
-  $('#hand').innerHTML = DECK.map((id, i) => { const d = CARDS[id]; return `<button class="card" type="button" data-id="${id}" aria-label="${d.name}, ${d.title}, cost ${d.cost}, key ${i + 1}"><img src="assets/cards/${d.img}.jpg" alt=""><span class="cost">${d.cost}</span><span class="nm">${d.name}</span><span class="cd"></span></button>`; }).join('');
+  $('#hand').innerHTML = DECK.map((id, i) => { const d = CARDS[id]; return `<button class="card" type="button" data-id="${id}" aria-label="${d.name}, ${d.title}, cost ${d.cost}, key ${i + 1}"><img src="assets/cards/${d.img}.jpg" alt=""><span class="cost">${d.cost}</span><span class="lvb">Lv ${lvOf(id)}</span><span class="nm">${d.name}</span><span class="cd"></span></button>`; }).join('');
   document.querySelectorAll('#hand .card').forEach(c => {
-    c.addEventListener('click', () => selectCard(c.dataset.id));
+    let hold = null, held = false;
+    c.addEventListener('pointerdown', () => { held = false; clearTimeout(hold); hold = setTimeout(() => { held = true; openGuide(c.dataset.id, true); }, 550); });
+    c.addEventListener('pointerup', () => clearTimeout(hold)); c.addEventListener('pointerleave', () => clearTimeout(hold));
+    c.addEventListener('contextmenu', ev => { ev.preventDefault(); clearTimeout(hold); openGuide(c.dataset.id, true); });
+    c.addEventListener('click', () => { if (held) { held = false; return; } selectCard(c.dataset.id); });
     c.addEventListener('pointerenter', () => showInfo(c.dataset.id)); c.addEventListener('focus', () => showInfo(c.dataset.id));
   });
   $('#chargeBar').innerHTML = '<i></i>'.repeat(10);
   $('#foeDeck').innerHTML = DECK.map(() => '<div class="slot">?</div>').join('');
 }
 function showInfo(id) {
-  const d = CARDS[id]; const stats = d.kind === 'spell' ? `${d.dmg} damage · freeze ${d.freeze}s` : `${d.count > 1 ? d.count + '× ' : ''}${d.hp} HP · ${Math.round(d.dmg / d.atk)} DPS · range ${d.range}`;
+  const d = CARDS[id]; const m = lvMult(lvOf(id)); const nm = a => a.map(k => CARDS[k].name).join(', ');
+  const stats = d.kind === 'spell' ? `${Math.round(d.dmg * m)} damage · freeze ${d.freeze}s` : `${d.count > 1 ? d.count + '× ' : ''}${Math.round(d.hp * m)} HP · ${Math.round(d.dmg * m / d.atk)} DPS · range ${d.range}`;
+  const r = REL[id];
+  $('#info').innerHTML = `<b>${d.name} · Lv ${lvOf(id)}</b> (${d.cost} Charge, recharge ${d.cd}) — ${d.desc} <span style="color:#8e9ab2">${stats}</span><br><span style="color:#7fe0a8">Strong vs ${nm(r.strong)}</span> · <span style="color:#ffb38a">Weak vs ${nm(r.weak)}</span> · <span style="color:#8e9ab2">Right-click or hold for details</span>`;
+  return;
   $('#info').innerHTML = `<b>${d.name} · ${d.title}</b> (${d.cost} Charge, recharge ${d.cd} pulse${d.cd > 1 ? 's' : ''}) — ${d.desc} <span style="color:#8e9ab2">${stats}</span>`;
 }
 function selectCard(id) {
@@ -1089,11 +1117,65 @@ function banner(t, s) { const b = $('#banner'); $('#banTitle').textContent = t; 
 function toast(msg, kind = '') { const d = document.createElement('div'); d.className = 'toast ' + kind; d.textContent = msg; $('#toasts').appendChild(d); setTimeout(() => d.remove(), 4700); }
 function flash() { const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
 
+
+// ---------- card guide & upgrades ----------
+let guideSel = 'bulwark', guideFromGame = false;
+function statRows(id, lv) {
+  const d = CARDS[id], m = lvMult(lv), n = lvMult(Math.min(MAXLV, lv + 1)), max = lv >= MAXLV;
+  const row = (label, cur, next, unit = '') => `<tr><th>${label}</th><td>${cur}${unit}</td><td class="nx">${max || next == null || next === cur ? '' : '→ ' + next + unit}</td></tr>`;
+  if (d.kind === 'spell') return row('Damage', Math.round(d.dmg * m), Math.round(d.dmg * n)) + row('Tower damage', Math.round(d.dmg * m * .35), Math.round(d.dmg * n * .35)) + row('Freeze', d.freeze, null, 's') + row('Lane width', d.width * 2, null, ' tiles');
+  let h = '';
+  if (d.count > 1) h += row('Units', d.count, null);
+  h += row(d.count > 1 ? 'Health (each)' : 'Health', Math.round(d.hp * m), Math.round(d.hp * n));
+  h += row('Damage per hit', Math.round(d.dmg * m), Math.round(d.dmg * n));
+  h += row('Damage per second', Math.round(d.dmg * m / d.atk), Math.round(d.dmg * n / d.atk));
+  h += row('Range', d.range + (d.minRange ? ` (min ${d.minRange})` : ''), null, ' tiles');
+  if (d.speed) h += row('Speed', d.speed, null);
+  if (d.life) h += row('Lasts', d.life, null, 's');
+  h += row('Targets', { ground: 'Ground', any: 'Ground and air', buildings: 'Buildings only' }[d.targets] || 'Any', null);
+  if (d.splash) h += row('Splash radius', d.splash, null, ' tiles');
+  return h;
+}
+function chips(ids) { return ids.map(k => `<button type="button" class="chip" data-go="${k}"><img src="assets/cards/${CARDS[k].img}.jpg" alt="">${CARDS[k].name}</button>`).join(''); }
+function renderGuide() {
+  $('#shards').textContent = PROG.shards;
+  $('#cgrid').innerHTML = DECK.map(id => { const d = CARDS[id]; return `<button type="button" class="ccard${id === guideSel ? ' on' : ''}" data-id="${id}"><img src="assets/cards/${d.img}.jpg" alt=""><span class="cost">${d.cost}</span><span class="lv">Lv ${lvOf(id)}</span><span class="nm">${d.name}</span></button>`; }).join('');
+  const id = guideSel, d = CARDS[id], r = REL[id], lv = lvOf(id), cost = upCost(lv), max = lv >= MAXLV;
+  const canUp = !guideFromGame && !max && PROG.shards >= cost;
+  $('#detail').innerHTML = `
+    <div class="dh"><img src="assets/cards/${d.img}.jpg" alt=""><div><h3>${d.name}</h3><p class="dt">${d.title} · ${d.kind === 'spell' ? 'Spell' : d.kind === 'building' ? 'Building' : d.air ? 'Air troop' : 'Ground troop'}</p>
+      <p class="dc">${d.cost} Charge · recharge ${d.cd} pulse${d.cd > 1 ? 's' : ''}</p>
+      <div class="lvbar"><span>Level ${lv} / ${MAXLV}</span><i style="width:${lv / MAXLV * 100}%"></i></div></div></div>
+    <p class="desc">${d.desc}</p>
+    <table class="st"><tbody>${statRows(id, lv)}</tbody></table>
+    <div class="rel"><h4 class="good">Strong against</h4><div class="chips">${chips(r.strong)}</div>
+    <h4 class="bad">Weak against</h4><div class="chips">${chips(r.weak)}</div>
+    <h4>Works well with</h4><div class="chips">${chips(r.pairs)}</div></div>
+    <p class="tip"><b>Tactic.</b> ${r.tip}</p>
+    <button type="button" class="btn primary up" id="upBtn" ${canUp ? '' : 'disabled'}>${max ? 'Max level' : guideFromGame ? 'Upgrade between matches' : `Upgrade to Lv ${lv + 1} · ${cost} Shards`}</button>
+    ${!max && !guideFromGame && PROG.shards < cost ? `<p class="need">You need ${cost - PROG.shards} more Shards. Win matches, make good reads and take Spires to earn them.</p>` : ''}
+    <p class="need">Each level adds ${Math.round(LV_STEP * 100)}% health and damage. The enemy's level matches yours on Veteran, is 1 lower on Recruit and 1 higher on Warlord.</p>`;
+  document.querySelectorAll('#cgrid .ccard').forEach(b => b.onclick = () => { guideSel = b.dataset.id; sfx('click'); renderGuide(); });
+  document.querySelectorAll('#detail .chip').forEach(b => b.onclick = () => { guideSel = b.dataset.go; sfx('click'); renderGuide(); });
+  const ub = $('#upBtn'); if (ub) ub.onclick = () => { if (PROG.shards < cost || max || guideFromGame) return; PROG.shards -= cost; PROG.lv[id] = lv + 1; saveProg(); sfx('read'); renderGuide(); buildHand(); updateUI(); };
+}
+function openGuide(id, fromGame) {
+  if (window.SFX) SFX.init();
+  guideSel = id || guideSel; guideFromGame = !!fromGame; G.paused = !!fromGame && G.phase !== 'title' && G.phase !== 'over';
+  $('#guideClose').textContent = fromGame ? 'Back to battle' : 'Back';
+  renderGuide(); $('#cards').hidden = false;
+}
+function closeGuide() { $('#cards').hidden = true; G.paused = false; }
+$('#guideClose').addEventListener('click', closeGuide);
+document.querySelectorAll('.openGuide').forEach(b => b.addEventListener('click', () => openGuide(null, false)));
+addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('#cards').hidden) closeGuide(); });
+
 // ---------- loop ----------
 function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); updateUI(); }
 addEventListener('resize', resize);
 let last = performance.now(); let uiT = 0;
 function step(dt) {
+  if (G.paused) return;
   G.time += dt;
   const frozen = G.phase === 'plan';
   if (G.phase === 'intro') { G.timer -= dt; if (G.timer <= 0) startPulse(); }

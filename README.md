@@ -13,6 +13,10 @@ A 3D tactical tower-battle game for the browser, built with three.js. It plays l
 5. **No lucky draws.** All 8 cards are always in your hand. A card you play recharges for a few pulses, and the enemy can see which of your cards are recharging (you can see theirs too, at the top left).
 6. **Charge.** You gain 3 Charge per pulse, up to 10. Unspent Charge carries over.
 
+**Card guide.** Tap **Cards & upgrades** on the title screen, or right-click / press and hold any card in your hand during a match (the game pauses). Each card shows its stats, what it is strong and weak against, which cards it works well with, and a tactic tip.
+
+**Upgrades.** Every card goes from level 1 to 10; each level adds 8% health and damage. You earn Shards after every match: 150 for a win, 90 for a draw, 60 for a loss, plus 20 per good read and 30 per Spire you take. Progress is saved in your browser. The enemy's level matches yours on Veteran, is one lower on Recruit and one higher on Warlord.
+
 **Keyboard:** `1`–`8` pick a card · `B` shift bridge · `Space` lock in · `Esc` cancel.
 
 ## Champions
